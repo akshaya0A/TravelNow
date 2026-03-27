@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SwapAway</title>
+<style>
+  @import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap");
+
+  :root {
+    --bg: #0d0d0d;
+    --panel: rgba(24, 24, 24, 0.82);
+    --panel-strong: rgba(31, 31, 31, 0.96);
+    --panel-soft: rgba(255, 255, 255, 0.05);
+    --line: rgba(232, 213, 183, 0.14);
+    --text: #f6efe5;
+    --muted: rgba(246, 239, 229, 0.66);
+    --sand: #e8d5b7;
+    --coral: #ff5a36;
+    --coral-soft: rgba(255, 90, 54, 0.18);
+    --mint: #91d2bf;
+    --shadow: 0 24px 80px rgba(0, 0, 0, 0.35);
+    --radius-xl: 32px;
+    --radius-lg: 24px;
+    --radius-md: 18px;
+    --radius-sm: 14px;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    color: var(--text);
+    font-family: "DM Sans", "Avenir Next", sans-serif;
+    background:
+      radial-gradient(circle at top left, rgba(255, 90, 54, 0.14), transparent 26%),
+      radial-gradient(circle at 80% 15%, rgba(145, 210, 191, 0.12), transparent 22%),
+      radial-gradient(circle at bottom right, rgba(232, 213, 183, 0.09), transparent 24%),
+      linear-gradient(180deg, #171513 0%, #0d0d0d 42%, #080808 100%);
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(circle at center, black 50%, transparent 95%);
+    pointer-events: none;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .app-shell {
+    width: min(1440px, calc(100vw - 32px));
+    margin: 16px auto;
+    padding: 18px;
+    border: 1px solid var(--line);
+    border-radius: 36px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.015));
+    backdrop-filter: blur(24px);
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .app-shell::after {
+    content: "";
+    position: absolute;
+    inset: auto -120px -180px auto;
+    width: 420px;
+    height: 420px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 90, 54, 0.18), transparent 68%);
+    pointer-events: none;
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 8px 4px 22px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .brand-mark {
+    width: 46px;
+    height: 46px;
+    border-radius: 16px;
+    background:
+      linear-gradient(145deg, rgba(255, 90, 54, 0.95), rgba(232, 213, 183, 0.8));
+    color: #170f0d;
+    display: grid;
+    place-items: center;
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+  }
+
+  .brand h1,
+  .hero-copy h2,
+  .section-header h3,
+  .panel-title,
+  .agreement-step strong,
+  .swap-card h4,
+  .profile-card h4 {
+    margin: 0;
+    font-family: "Space Grotesk", "Segoe UI", sans-serif;
+    letter-spacing: -0.04em;
+  }
+
+  .brand p,
+  .section-header p,
+  .hero-copy p,
+  .stat p,
+  .chip,
+  .profile-meta,
+  .review p,
+  .muted {
+    margin: 0;
+    color: var(--muted);
+  }
+
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .ghost-btn,
+  .primary-btn,
+  .tab-btn,
+  .nav-item {
+    border: 0;
+    cursor: pointer;
+    transition: transform 180ms ease, background 180ms ease, color 180ms ease, border-color 180ms ease;
+  }
+
+  .ghost-btn,
+  .primary-btn {
+    padding: 12px 18px;
+    border-radius: 999px;
+    font: inherit;
+  }
+
+  .ghost-btn {
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .primary-btn {
+    background: var(--coral);
+    color: #fff6f1;
+    box-shadow: 0 12px 28px rgba(255, 90, 54, 0.28);
+  }
+
+  .ghost-btn:hover,
+  .primary-btn:hover,
+  .tab-btn:hover,
+  .nav-item:hover {
+    transform: translateY(-1px);
+  }
+
+  .hero {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 18px;
+    margin-bottom: 18px;
+  }
+
+  .hero-panel,
+  .glass-panel {
+    border: 1px solid var(--line);
+    border-radius: var(--radius-xl);
+    background: var(--panel);
+    backdrop-filter: blur(18px);
+    overflow: hidden;
+    position: relative;
+  }
+
+  .hero-panel {
+    min-height: 560px;
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .hero-copy {
+    max-width: 560px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    margin-bottom: 16px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    color: var(--sand);
+    font-size: 13px;
+  }
+
+  .hero-copy h2 {
+    font-size: clamp(44px, 6vw, 76px);
+    line-height: 0.96;
+    max-width: 10ch;
+  }
+
+  .hero-copy p {
+    margin-top: 18px;
+    max-width: 52ch;
+    font-size: 16px;
+    line-height: 1.6;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 24px;
+  }
+
+  .search-strip {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: min(700px, 100%);
+    padding: 14px 16px;
+    border-radius: 22px;
+    background: rgba(14, 14, 14, 0.58);
+    border: 1px solid rgba(232, 213, 183, 0.1);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.24);
+    position: relative;
+    z-index: 2;
+  }
+
+  .search-pill {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .search-pill input {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    outline: none;
+  }
+
+  .search-pill input::placeholder {
+    color: rgba(246, 239, 229, 0.5);
+  }
+
+  .map-art {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 20% 32%, rgba(255, 90, 54, 0.18), transparent 18%),
+      radial-gradient(circle at 72% 20%, rgba(145, 210, 191, 0.12), transparent 20%),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.02), transparent 100%);
+  }
+
+  .continent {
+    position: absolute;
+    background: linear-gradient(180deg, rgba(232, 213, 183, 0.08), rgba(232, 213, 183, 0.02));
+    border: 1px solid rgba(232, 213, 183, 0.1);
+    filter: blur(0.2px);
+  }
+
+  .continent.one {
+    top: 18%;
+    left: 7%;
+    width: 32%;
+    height: 28%;
+    border-radius: 42% 58% 55% 45% / 45% 48% 52% 55%;
+    transform: rotate(-8deg);
+  }
+
+  .continent.two {
+    top: 22%;
+    right: 16%;
+    width: 26%;
+    height: 22%;
+    border-radius: 43% 57% 39% 61% / 54% 33% 67% 46%;
+    transform: rotate(14deg);
+  }
+
+  .continent.three {
+    bottom: 14%;
+    right: 24%;
+    width: 21%;
+    height: 30%;
+    border-radius: 52% 48% 63% 37% / 40% 44% 56% 60%;
+    transform: rotate(18deg);
+  }
+
+  .gridline {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(232, 213, 183, 0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(232, 213, 183, 0.045) 1px, transparent 1px);
+    background-size: 80px 80px;
+    mask-image: linear-gradient(180deg, transparent, black 16%, black 84%, transparent);
+  }
+
+  .map-pin {
+    position: absolute;
+    width: 58px;
+    height: 58px;
+    padding: 3px;
+    border-radius: 50%;
+    background: linear-gradient(145deg, rgba(255, 90, 54, 0.92), rgba(232, 213, 183, 0.8));
+    box-shadow: 0 12px 32px rgba(255, 90, 54, 0.22);
+    animation: pulse 4s infinite ease-in-out;
+  }
+
+  .map-pin span {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(180deg, #252321, #141414);
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 13px;
+    color: var(--sand);
+  }
+
+  .pin-card {
+    position: absolute;
+    right: 26px;
+    bottom: 26px;
+    width: min(330px, calc(100% - 52px));
+    padding: 18px;
+    border-radius: 24px;
+    background: rgba(14, 14, 14, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(18px);
+    z-index: 2;
+  }
+
+  .pin-head,
+  .profile-head,
+  .swap-head,
+  .review-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .pin-person {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: linear-gradient(145deg, rgba(255, 90, 54, 0.2), rgba(145, 210, 191, 0.2));
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    display: grid;
+    place-items: center;
+    color: var(--sand);
+    font-family: "Space Grotesk", sans-serif;
+  }
+
+  .rating,
+  .tag,
+  .tiny-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    font-size: 12px;
+  }
+
+  .tiny-pill.is-coral {
+    background: var(--coral-soft);
+    color: #ffd1c7;
+  }
+
+  .pin-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  .stat {
+    padding: 12px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  .stat strong {
+    display: block;
+    margin-top: 8px;
+    font-size: 15px;
+  }
+
+  .side-panel {
+    padding: 24px;
+    display: grid;
+    gap: 16px;
+    align-content: start;
+  }
+
+  .panel-block {
+    padding: 18px;
+    border-radius: 24px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+  }
+
+  .panel-title {
+    font-size: 20px;
+    margin-bottom: 12px;
+  }
+
+  .signal-list,
+  .check-list,
+  .timeline {
+    display: grid;
+    gap: 12px;
+  }
+
+  .signal-row,
+  .check-item,
+  .timeline-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .signal-dot,
+  .check-icon,
+  .timeline-badge {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    flex: 0 0 28px;
+    display: grid;
+    place-items: center;
+    background: rgba(255, 255, 255, 0.07);
+    color: var(--sand);
+  }
+
+  .agreement-rail {
+    display: grid;
+    gap: 10px;
+  }
+
+  .agreement-step {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  .agreement-step.active {
+    border: 1px solid rgba(255, 90, 54, 0.3);
+    background: rgba(255, 90, 54, 0.1);
+  }
+
+  .sections {
+    display: grid;
+    gap: 18px;
+  }
+
+  .section-card {
+    border: 1px solid var(--line);
+    border-radius: var(--radius-xl);
+    background: var(--panel);
+    padding: 24px;
+    backdrop-filter: blur(18px);
+  }
+
+  .section-header {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+
+  .section-header h3 {
+    font-size: clamp(28px, 3vw, 40px);
+  }
+
+  .filter-row,
+  .metrics-row,
+  .info-grid,
+  .profile-grid,
+  .swap-grid {
+    display: grid;
+    gap: 14px;
+  }
+
+  .filter-row {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .filter-pill,
+  .metric-card,
+  .info-card,
+  .browse-card,
+  .swap-card,
+  .profile-card,
+  .review {
+    border-radius: 22px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+  }
+
+  .filter-pill {
+    padding: 14px 16px;
+  }
+
+  .filter-pill strong,
+  .metric-card strong,
+  .info-card strong,
+  .browse-card h4,
+  .swap-card h4,
+  .profile-card h4 {
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  .metrics-row {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .metric-card {
+    padding: 18px;
+  }
+
+  .metric-card .big {
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 34px;
+    color: var(--sand);
+  }
+
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .browse-card {
+    overflow: hidden;
+    position: relative;
+  }
+
+  .browse-image,
+  .profile-image,
+  .swap-image {
+    min-height: 210px;
+    background:
+      linear-gradient(180deg, transparent 10%, rgba(0, 0, 0, 0.55) 100%),
+      linear-gradient(145deg, rgba(255, 90, 54, 0.28), rgba(145, 210, 191, 0.22)),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='600' viewBox='0 0 800 600'%3E%3Crect width='800' height='600' fill='%23141414'/%3E%3Ccircle cx='165' cy='155' r='120' fill='%23ff5a36' fill-opacity='.16'/%3E%3Ccircle cx='635' cy='170' r='130' fill='%23e8d5b7' fill-opacity='.08'/%3E%3Ccircle cx='500' cy='425' r='190' fill='%2391d2bf' fill-opacity='.12'/%3E%3C/svg%3E") center/cover;
+    position: relative;
+  }
+
+  .browse-image::after,
+  .profile-image::after,
+  .swap-image::after {
+    content: "";
+    position: absolute;
+    inset: auto 18px 18px auto;
+    width: 82px;
+    height: 82px;
+    border-radius: 22px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(10px);
+  }
+
+  .browse-content,
+  .profile-content,
+  .swap-content {
+    padding: 18px;
+  }
+
+  .browse-meta,
+  .badges,
+  .availability-row,
+  .swap-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .browse-meta {
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .tab-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+  }
+
+  .tab-btn {
+    padding: 11px 16px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--muted);
+    font: inherit;
+  }
+
+  .tab-btn.active {
+    background: rgba(255, 90, 54, 0.16);
+    color: #fff3ee;
+    border: 1px solid rgba(255, 90, 54, 0.26);
+  }
+
+  .tab-panel {
+    display: none;
+  }
+
+  .tab-panel.active {
+    display: block;
+    animation: fadeUp 380ms ease;
+  }
+
+  .swap-grid {
+    grid-template-columns: 1.2fr 0.8fr;
+  }
+
+  .swap-card {
+    overflow: hidden;
+  }
+
+  .progress {
+    height: 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.07);
+    overflow: hidden;
+  }
+
+  .progress > span {
+    display: block;
+    height: 100%;
+    width: 78%;
+    background: linear-gradient(90deg, var(--sand), var(--coral));
+    border-radius: inherit;
+  }
+
+  .timeline-item strong,
+  .check-item strong,
+  .signal-row strong {
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .profile-grid {
+    grid-template-columns: 0.95fr 1.05fr;
+  }
+
+  .profile-card {
+    overflow: hidden;
+  }
+
+  .profile-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .calendar {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  .day {
+    padding: 12px 0;
+    border-radius: 14px;
+    text-align: center;
+    color: var(--muted);
+    background: rgba(255, 255, 255, 0.03);
+  }
+
+  .day.available {
+    background: rgba(145, 210, 191, 0.14);
+    color: #c9f4e7;
+  }
+
+  .day.pending {
+    background: rgba(255, 90, 54, 0.14);
+    color: #ffd2c8;
+  }
+
+  .review-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 14px;
+  }
+
+  .review {
+    padding: 18px;
+  }
+
+  .bottom-nav {
+    position: sticky;
+    bottom: 14px;
+    z-index: 20;
+    width: min(480px, calc(100vw - 56px));
+    margin: 18px auto 0;
+    padding: 8px;
+    border-radius: 24px;
+    background: rgba(12, 12, 12, 0.86);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(20px);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+
+  .nav-item {
+    padding: 12px 10px;
+    border-radius: 18px;
+    color: var(--muted);
+    text-align: center;
+    font-size: 13px;
+    background: transparent;
+  }
+
+  .nav-item.active {
+    color: #fff6f1;
+    background: rgba(255, 90, 54, 0.14);
+  }
+
+  .nav-item strong {
+    display: block;
+    font-size: 14px;
+    font-family: "Space Grotesk", sans-serif;
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-4px) scale(1.03); }
+  }
+
+  @keyframes fadeUp {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @media (max-width: 1100px) {
+    .hero,
+    .profile-grid,
+    .swap-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .filter-row,
+    .metrics-row,
+    .card-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 760px) {
+    .app-shell {
+      width: calc(100vw - 16px);
+      margin: 8px auto;
+      padding: 12px;
+      border-radius: 24px;
+    }
+
+    .topbar,
+    .section-header {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+
+    .hero-panel {
+      min-height: 680px;
+      padding: 20px;
+    }
+
+    .pin-card {
+      right: 16px;
+      bottom: 16px;
+      width: calc(100% - 32px);
+    }
+
+    .filter-row,
+    .metrics-row,
+    .card-grid,
+    .review-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .search-strip {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .bottom-nav {
+      width: calc(100vw - 28px);
+    }
+  }
+</style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">S</div>
+        <div>
+          <h1>SwapAway</h1>
+          <p>Peer-to-peer home and vehicle swaps for affordable travel.</p>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button class="ghost-btn" type="button">How It Works</button>
+        <button class="primary-btn" type="button">Get Verified</button>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div class="hero-panel">
+        <div class="map-art" aria-hidden="true">
+          <div class="gridline"></div>
+          <div class="continent one"></div>
+          <div class="continent two"></div>
+          <div class="continent three"></div>
+          <div class="map-pin" style="top: 25%; left: 17%; animation-delay: 0.2s;"><span>LA</span></div>
+          <div class="map-pin" style="top: 36%; left: 38%; animation-delay: 0.8s;"><span>LIS</span></div>
+          <div class="map-pin" style="top: 28%; right: 18%; animation-delay: 1.2s;"><span>TKY</span></div>
+          <div class="map-pin" style="bottom: 24%; right: 30%; animation-delay: 1.7s;"><span>SYD</span></div>
+          <div class="map-pin" style="bottom: 20%; left: 30%; animation-delay: 2.1s;"><span>RIO</span></div>
+        </div>
+
+        <div class="hero-copy">
+          <div class="eyebrow">Swap homes. Borrow wheels. Travel for the price of trust.</div>
+          <h2>Stay global without paying hotel prices.</h2>
+          <p>
+            SwapAway connects verified travelers who exchange homes and optional vehicles for matched dates,
+            roommate-approved agreements, and a fully signed digital contract before access is unlocked.
+          </p>
+
+          <div class="hero-actions">
+            <button class="primary-btn" type="button">Start Exploring</button>
+            <button class="ghost-btn" type="button">View Sample Agreement</button>
+          </div>
+        </div>
+
+        <div class="search-strip">
+          <div class="search-pill">
+            <span>Search</span>
+            <input type="text" value="Lisbon, Portugal" aria-label="Search location">
+          </div>
+          <div class="tiny-pill">Jun 18 - Jun 29</div>
+          <div class="tiny-pill">Apartment + Car</div>
+          <button class="primary-btn" type="button">Find Matches</button>
+        </div>
+
+        <div class="pin-card">
+          <div class="pin-head">
+            <div class="pin-person">
+              <div class="avatar">MS</div>
+              <div>
+                <strong>Marta Silva</strong>
+                <p class="muted">Lisbon • Loft apartment • Mini Cooper</p>
+              </div>
+            </div>
+            <div class="rating">4.9 • 18 reviews</div>
+          </div>
+
+          <div class="pin-stats">
+            <div class="stat">
+              <p>Available</p>
+              <strong>Jun 18 - Jul 2</strong>
+            </div>
+            <div class="stat">
+              <p>Guests</p>
+              <strong>2 max</strong>
+            </div>
+            <div class="stat">
+              <p>Vehicle</p>
+              <strong>Included</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="glass-panel side-panel">
+        <div class="panel-block">
+          <h3 class="panel-title">Trust Layer</h3>
+          <div class="signal-list">
+            <div class="signal-row">
+              <div class="signal-dot">1</div>
+              <div>
+                <strong>ID verified before first swap</strong>
+                <p class="muted">Government ID and selfie check gate access to requests.</p>
+              </div>
+            </div>
+            <div class="signal-row">
+              <div class="signal-dot">2</div>
+              <div>
+                <strong>Roommate and co-owner signatures</strong>
+                <p class="muted">Every listed occupant must sign before the exchange is confirmed.</p>
+              </div>
+            </div>
+            <div class="signal-row">
+              <div class="signal-dot">3</div>
+              <div>
+                <strong>Review-backed reputation</strong>
+                <p class="muted">Ratings, incident flags, and repeat-swap history surface trust instantly.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-block">
+          <h3 class="panel-title">Agreement Progress</h3>
+          <div class="agreement-rail">
+            <div class="agreement-step"><strong>Dates matched</strong><span class="tiny-pill">Done</span></div>
+            <div class="agreement-step active"><strong>3 of 4 signatures collected</strong><span class="tiny-pill is-coral">Waiting</span></div>
+            <div class="agreement-step"><strong>Vehicle rules acknowledged</strong><span class="tiny-pill">Ready</span></div>
+            <div class="agreement-step"><strong>Address reveal and chat unlock</strong><span class="tiny-pill">Locked</span></div>
+          </div>
+        </div>
+
+        <div class="panel-block">
+          <h3 class="panel-title">Why it works</h3>
+          <div class="check-list">
+            <div class="check-item">
+              <div class="check-icon">+</div>
+              <div>
+                <strong>No nightly fees</strong>
+                <p class="muted">Direct value exchange instead of hotel and rental markups.</p>
+              </div>
+            </div>
+            <div class="check-item">
+              <div class="check-icon">+</div>
+              <div>
+                <strong>Built for solo adults</strong>
+                <p class="muted">A casual, design-forward experience tuned for flexible travel windows.</p>
+              </div>
+            </div>
+            <div class="check-item">
+              <div class="check-icon">+</div>
+              <div>
+                <strong>Legal flow built in</strong>
+                <p class="muted">PDF generation, timestamps, signatures, and deposit-hold hooks live in the swap flow.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <main class="sections">
+      <section class="section-card" id="browse">
+        <div class="section-header">
+          <div>
+            <h3>Browse Open Swaps</h3>
+            <p>Tinder-style discoverability with filters for location, dates, housing, and whether wheels come with the stay.</p>
+          </div>
+          <div class="tiny-pill">327 live listings this week</div>
+        </div>
+
+        <div class="filter-row">
+          <div class="filter-pill"><strong>Location</strong><span class="muted">Portugal, Spain, Italy</span></div>
+          <div class="filter-pill"><strong>Dates</strong><span class="muted">Jun 18 - Jun 29</span></div>
+          <div class="filter-pill"><strong>Home Type</strong><span class="muted">Apartment or Loft</span></div>
+          <div class="filter-pill"><strong>Vehicle</strong><span class="muted">Included only</span></div>
+          <div class="filter-pill"><strong>Guests</strong><span class="muted">1-2 travelers</span></div>
+        </div>
+
+        <div class="metrics-row" style="margin-top: 14px;">
+          <div class="metric-card"><strong>Average trip savings</strong><div class="big">$1.8k</div><p class="muted">Compared with hotel + car rental</p></div>
+          <div class="metric-card"><strong>Mutual availability</strong><div class="big">83%</div><p class="muted">Listings with overlapping dates</p></div>
+          <div class="metric-card"><strong>Verified hosts</strong><div class="big">96%</div><p class="muted">Identity complete in active markets</p></div>
+          <div class="metric-card"><strong>Review completion</strong><div class="big">91%</div><p class="muted">Completed swaps that leave feedback</p></div>
+        </div>
+
+        <div class="card-grid" style="margin-top: 18px;">
+          <article class="browse-card">
+            <div class="browse-image"></div>
+            <div class="browse-content">
+              <div class="browse-meta">
+                <div>
+                  <h4>Andre, Lisbon</h4>
+                  <p class="muted">Industrial loft near Alfama</p>
+                </div>
+                <span class="rating">4.8</span>
+              </div>
+              <div class="badges" style="margin-top: 14px;">
+                <span class="tag">Has car</span>
+                <span class="tag">2 guests</span>
+                <span class="tag">Rooftop</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="browse-card">
+            <div class="browse-image"></div>
+            <div class="browse-content">
+              <div class="browse-meta">
+                <div>
+                  <h4>Sofia, Barcelona</h4>
+                  <p class="muted">Sunny apartment + Vespa access</p>
+                </div>
+                <span class="rating">4.9</span>
+              </div>
+              <div class="badges" style="margin-top: 14px;">
+                <span class="tag">Scooter</span>
+                <span class="tag">Beach side</span>
+                <span class="tag">Verified</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="browse-card">
+            <div class="browse-image"></div>
+            <div class="browse-content">
+              <div class="browse-meta">
+                <div>
+                  <h4>Luca, Milan</h4>
+                  <p class="muted">Modern flat with compact SUV</p>
+                </div>
+                <span class="rating">5.0</span>
+              </div>
+              <div class="badges" style="margin-top: 14px;">
+                <span class="tag">SUV</span>
+                <span class="tag">Doorman</span>
+                <span class="tag">2 roommates signed</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="section-card" id="swaps">
+        <div class="section-header">
+          <div>
+            <h3>Swap Flow</h3>
+            <p>The core user journey handles date overlap, shared rules, signatures, messaging unlock, and post-trip reviews.</p>
+          </div>
+          <div class="tiny-pill">Product narrative prototype</div>
+        </div>
+
+        <div class="tab-row">
+          <button class="tab-btn active" type="button" data-tab="request">Request</button>
+          <button class="tab-btn" type="button" data-tab="agreement">Agreement</button>
+          <button class="tab-btn" type="button" data-tab="messages">Messages</button>
+          <button class="tab-btn" type="button" data-tab="reviews">Reviews</button>
+        </div>
+
+        <div class="tab-panel active" data-panel="request">
+          <div class="swap-grid">
+            <article class="swap-card">
+              <div class="swap-image"></div>
+              <div class="swap-content">
+                <div class="swap-head">
+                  <div>
+                    <h4>Los Angeles ↔ Lisbon request</h4>
+                    <p class="muted">Nina wants Marta's loft while Marta stays in Nina's Echo Park studio.</p>
+                  </div>
+                  <span class="tiny-pill is-coral">Match pending</span>
+                </div>
+
+                <div class="swap-pills" style="margin-top: 14px;">
+                  <span class="tag">Jun 18 - Jun 29</span>
+                  <span class="tag">Vehicle on both sides</span>
+                  <span class="tag">2 overlapping calendars</span>
+                </div>
+
+                <div class="timeline" style="margin-top: 18px;">
+                  <div class="timeline-item">
+                    <div class="timeline-badge">1</div>
+                    <div>
+                      <strong>User A sends request</strong>
+                      <p class="muted">Travel dates and guest count are proposed up front.</p>
+                    </div>
+                  </div>
+                  <div class="timeline-item">
+                    <div class="timeline-badge">2</div>
+                    <div>
+                      <strong>Mutual availability check</strong>
+                      <p class="muted">System validates both calendars before progressing.</p>
+                    </div>
+                  </div>
+                  <div class="timeline-item">
+                    <div class="timeline-badge">3</div>
+                    <div>
+                      <strong>Interest unlocks chat</strong>
+                      <p class="muted">Messaging opens once both travelers opt in.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <aside class="info-grid">
+              <div class="info-card" style="padding: 18px;">
+                <strong>Date overlap engine</strong>
+                <p class="muted">Surface only valid windows and nudge users toward confirmed match ranges.</p>
+              </div>
+              <div class="info-card" style="padding: 18px;">
+                <strong>Roommate compliance</strong>
+                <p class="muted">Every occupant is listed as a required signer in the swap summary.</p>
+              </div>
+              <div class="info-card" style="padding: 18px;">
+                <strong>Damage deposit option</strong>
+                <p class="muted">Stripe hold can be added per trip when a vehicle is involved.</p>
+              </div>
+            </aside>
+          </div>
+        </div>
+
+        <div class="tab-panel" data-panel="agreement">
+          <div class="swap-grid">
+            <article class="swap-card">
+              <div class="swap-content">
+                <div class="swap-head">
+                  <div>
+                    <h4>Digital agreement packet</h4>
+                    <p class="muted">One generated PDF per exchange, stored in swap history.</p>
+                  </div>
+                  <span class="rating">PDF ready</span>
+                </div>
+
+                <div class="progress" style="margin-top: 18px;"><span></span></div>
+                <p class="muted" style="margin-top: 10px;">78% complete • 3 signatures collected • 1 reminder sent</p>
+
+                <div class="timeline" style="margin-top: 18px;">
+                  <div class="timeline-item">
+                    <div class="timeline-badge">A</div>
+                    <div>
+                      <strong>No-liability clause</strong>
+                      <p class="muted">Captures damage expectations, dispute framing, and opt-in deposit hold.</p>
+                    </div>
+                  </div>
+                  <div class="timeline-item">
+                    <div class="timeline-badge">B</div>
+                    <div>
+                      <strong>Home rules + mileage terms</strong>
+                      <p class="muted">Quiet hours, pet rules, parking constraints, and mileage caps live together.</p>
+                    </div>
+                  </div>
+                  <div class="timeline-item">
+                    <div class="timeline-badge">C</div>
+                    <div>
+                      <strong>Timestamped signatures</strong>
+                      <p class="muted">Address and direct contact details stay masked until all required signers complete.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <aside class="info-grid">
+              <div class="info-card" style="padding: 18px;">
+                <strong>Tech direction</strong>
+                <p class="muted">`pdf-lib` for generation, signature canvas for input, and Supabase Storage for archival.</p>
+              </div>
+              <div class="info-card" style="padding: 18px;">
+                <strong>Risk control</strong>
+                <p class="muted">No confirmation without every co-owner and roommate signature.</p>
+              </div>
+            </aside>
+          </div>
+        </div>
+
+        <div class="tab-panel" data-panel="messages">
+          <div class="swap-grid">
+            <article class="swap-card">
+              <div class="swap-content">
+                <div class="swap-head">
+                  <div>
+                    <h4>Unlocked chat</h4>
+                    <p class="muted">Appears only once both parties express interest.</p>
+                  </div>
+                  <span class="tiny-pill">Live thread</span>
+                </div>
+                <div class="timeline" style="margin-top: 18px;">
+                  <div class="timeline-item">
+                    <div class="timeline-badge">N</div>
+                    <div>
+                      <strong>Nina</strong>
+                      <p class="muted">“My studio has keyless entry, and my Corolla is free if you're okay with a 150-mile cap.”</p>
+                    </div>
+                  </div>
+                  <div class="timeline-item">
+                    <div class="timeline-badge">M</div>
+                    <div>
+                      <strong>Marta</strong>
+                      <p class="muted">“Perfect. My roommate Ana already pre-approved the dates, so signature should be quick.”</p>
+                    </div>
+                  </div>
+                  <div class="timeline-item">
+                    <div class="timeline-badge">S</div>
+                    <div>
+                      <strong>System</strong>
+                      <p class="muted">Signature reminder sent to Ana • addresses remain hidden until completion.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <aside class="info-grid">
+              <div class="info-card" style="padding: 18px;">
+                <strong>Messaging model</strong>
+                <p class="muted">Chat history is stored per swap thread, not as loose DMs, so agreements and messages stay connected.</p>
+              </div>
+              <div class="info-card" style="padding: 18px;">
+                <strong>Notifications</strong>
+                <p class="muted">Requests, unread chat, missing signatures, and swap start or end reminders are all event-driven.</p>
+              </div>
+            </aside>
+          </div>
+        </div>
+
+        <div class="tab-panel" data-panel="reviews">
+          <div class="review-grid">
+            <article class="review">
+              <div class="review-head">
+                <strong>4.9 average after 6 swaps</strong>
+                <span class="rating">Reliable driver</span>
+              </div>
+              <p style="margin-top: 12px;">“The apartment was spotless, the car rules were clear, and the agreement made everything feel surprisingly easy.”</p>
+            </article>
+            <article class="review">
+              <div class="review-head">
+                <strong>Trust by design</strong>
+                <span class="rating">Post-trip review</span>
+              </div>
+              <p style="margin-top: 12px;">Ratings only unlock once the swap ends, reducing fake feedback and emphasizing completed exchanges.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-card" id="profile">
+        <div class="section-header">
+          <div>
+            <h3>Profile & Listing</h3>
+            <p>A bachelor-friendly profile that blends personality, amenities, rules, availability, and trust signals in one surface.</p>
+          </div>
+          <div class="tiny-pill">Verified listing mock</div>
+        </div>
+
+        <div class="profile-grid">
+          <article class="profile-card">
+            <div class="profile-image"></div>
+            <div class="profile-content">
+              <div class="profile-head">
+                <div>
+                  <h4>Nina Torres</h4>
+                  <div class="profile-meta">
+                    <span>Echo Park, Los Angeles</span>
+                    <span class="tiny-pill">ID verified</span>
+                    <span class="tiny-pill">2 swaps completed</span>
+                  </div>
+                </div>
+                <span class="rating">4.9</span>
+              </div>
+
+              <p class="muted" style="margin-top: 14px;">
+                Creative strategist, solo traveler, sunrise coffee person. Looking to swap with other low-drama adults who respect homes,
+                communicate clearly, and want to travel well without burning money.
+              </p>
+
+              <div class="badges" style="margin-top: 16px;">
+                <span class="tag">Studio apartment</span>
+                <span class="tag">Toyota Corolla</span>
+                <span class="tag">1 guest</span>
+                <span class="tag">No smoking</span>
+              </div>
+            </div>
+          </article>
+
+          <div class="info-grid">
+            <div class="info-card" style="padding: 18px;">
+              <strong>Home listing</strong>
+              <p class="muted">430 sq ft studio, keyless entry, fast Wi-Fi, laundry in building, walkable bars and coffee.</p>
+            </div>
+            <div class="info-card" style="padding: 18px;">
+              <strong>Vehicle rules</strong>
+              <p class="muted">2019 Toyota Corolla, 150-mile cap, no smoking, premium insurance acknowledgment required.</p>
+            </div>
+            <div class="info-card" style="padding: 18px;">
+              <strong>Availability calendar</strong>
+              <div class="calendar">
+                <div class="day">12</div>
+                <div class="day">13</div>
+                <div class="day available">14</div>
+                <div class="day available">15</div>
+                <div class="day available">16</div>
+                <div class="day pending">17</div>
+                <div class="day pending">18</div>
+              </div>
+            </div>
+            <div class="info-card" style="padding: 18px;">
+              <strong>Safety tools</strong>
+              <p class="muted">Report, block, incident review, and verification escalation are integrated into the profile layer.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Primary">
+      <button class="nav-item active" type="button" data-scroll="top">
+        <strong>Map</strong>
+        Discover
+      </button>
+      <button class="nav-item" type="button" data-scroll="browse">
+        <strong>Browse</strong>
+        Match
+      </button>
+      <button class="nav-item" type="button" data-scroll="swaps">
+        <strong>Swaps</strong>
+        Agree
+      </button>
+      <button class="nav-item" type="button" data-scroll="profile">
+        <strong>Profile</strong>
+        Trust
+      </button>
+    </nav>
+  </div>
+
+  <script>
+    const tabButtons = document.querySelectorAll("[data-tab]");
+    const tabPanels = document.querySelectorAll("[data-panel]");
+    const navItems = document.querySelectorAll("[data-scroll]");
+
+    tabButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        const target = button.dataset.tab;
+
+        tabButtons.forEach((item) => item.classList.toggle("active", item === button));
+        tabPanels.forEach((panel) => panel.classList.toggle("active", panel.dataset.panel === target));
+      });
+    });
+
+    navItems.forEach((button) => {
+      button.addEventListener("click", () => {
+        const target = button.dataset.scroll;
+        const destination = target === "top" ? document.body : document.getElementById(target);
+
+        navItems.forEach((item) => item.classList.toggle("active", item === button));
+        destination.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
+  </script>
+</body>
+</html>
