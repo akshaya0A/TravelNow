@@ -1,0 +1,103 @@
+// TravelNow / SwapAway — peer-to-peer home & vehicle exchange
+// SQLite keeps the project zero-config. Enum-like fields are stored as
+// strings and array fields are stored as JSON-encoded strings.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  avatarColor  String   @default("#ff5a36")
+  location     String?
+  bio          String?
+  createdAt    DateTime @default(now())
+
+  listings          Listing[]
+  proposalsSent     SwapProposal[] @relation("Proposer")
+  proposalsReceived SwapProposal[] @relation("Owner")
+  messages          Message[]
+}
+
+model Listing {
+  id          String   @id @default(cuid())
+  ownerId     String
+  owner       User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  type        String   // "HOME" | "VEHICLE"
+  title       String
+  description String
+  city        String
+  country     String
+  photos      String   @default("[]") // JSON array of image urls / gradient seeds
+  amenities   String   @default("[]") // JSON array of strings
+  // Home-specific
+  bedrooms    Int?
+  beds        Int?
+  guests      Int?
+  // Vehicle-specific
+  vehicleKind String? // e.g. "SUV", "Camper van"
+  seats       Int?
+  // Availability window
+  availableFrom DateTime
+  availableTo   DateTime
+  active        Boolean  @default(true)
+  createdAt     DateTime @default(now())
+
+  proposalsAsProposerListing SwapProposal[] @relation("ProposerListing")
+  proposalsAsOwnerListing    SwapProposal[] @relation("OwnerListing")
+}
+
+model SwapProposal {
+  id         String @id @default(cuid())
+  proposerId String
+  proposer   User   @relation("Proposer", fields: [proposerId], references: [id], onDelete: Cascade)
+  ownerId    String
+  owner      User   @relation("Owner", fields: [ownerId], references: [id], onDelete: Cascade)
+
+  // The listing the proposer wants to stay in / drive
+  ownerListingId String
+  ownerListing   Listing @relation("OwnerListing", fields: [ownerListingId], references: [id], onDelete: Cascade)
+
+  // The listing the proposer is offering in exchange (optional)
+  proposerListingId String?
+  proposerListing   Listing? @relation("ProposerListing", fields: [proposerListingId], references: [id], onDelete: SetNull)
+
+  startDate DateTime
+  endDate   DateTime
+  message   String?
+  status    String   @default("PENDING") // PENDING | ACCEPTED | DECLINED | CANCELLED | COMPLETED
+  createdAt DateTime @default(now())
+
+  messages  Message[]
+  agreement Agreement?
+}
+
+model Message {
+  id        String   @id @default(cuid())
+  swapId    String
+  swap      SwapProposal @relation(fields: [swapId], references: [id], onDelete: Cascade)
+  senderId  String
+  sender    User     @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  body      String
+  createdAt DateTime @default(now())
+}
+
+model Agreement {
+  id             String   @id @default(cuid())
+  swapId         String   @unique
+  swap           SwapProposal @relation(fields: [swapId], references: [id], onDelete: Cascade)
+  terms          String   // rendered legal text
+  proposerSigned Boolean  @default(false)
+  ownerSigned    Boolean  @default(false)
+  proposerSignedAt DateTime?
+  ownerSignedAt    DateTime?
+  createdAt      DateTime @default(now())
+}

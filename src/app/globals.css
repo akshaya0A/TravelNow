@@ -1,0 +1,292 @@
+@import "tailwindcss";
+
+/*
+ * SwapAway — minimalist theme.
+ * A warm-paper canvas, near-black ink, thin hairlines, generous whitespace,
+ * and a single coral accent used sparingly. Every component styles itself
+ * through these tokens and the semantic classes below, so the entire look is
+ * controlled from this one file.
+ */
+:root {
+  --bg: #f6f4ef;
+  --panel: #ffffff;
+  --panel-strong: #ffffff;
+  --panel-soft: #f1efe9;
+  --line: #e7e3d9;
+  --line-strong: #d7d1c4;
+  --text: #1b1a17;
+  --muted: #6c675d;
+  --faint: #a7a195;
+  --sand: #9c7c4e;
+  --coral: #ff5a36;
+  --coral-soft: #ffe9e3;
+  --mint: #1f9d76;
+  --mint-soft: #e4f4ee;
+  --shadow: 0 1px 2px rgba(20, 18, 14, 0.04);
+  --shadow-lift: 0 6px 20px rgba(20, 18, 14, 0.08);
+  --radius-xl: 22px;
+  --radius-lg: 16px;
+  --radius-md: 12px;
+  --radius-sm: 10px;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-coral: var(--coral);
+  --color-mint: var(--mint);
+  --color-sand: var(--sand);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--text);
+  background: var(--bg);
+  font-family: var(--font-dm-sans), "DM Sans", "Avenir Next", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.font-display {
+  font-family: var(--font-space-grotesk), "Space Grotesk", sans-serif;
+  letter-spacing: -0.01em;
+}
+
+/* ---------- Layout primitives ---------- */
+.container-page {
+  width: min(1120px, calc(100vw - 32px));
+  margin: 0 auto;
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+}
+
+.panel-soft {
+  background: var(--panel-soft);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-weight: 600;
+  font-size: 0.92rem;
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease, opacity 0.18s ease,
+    transform 0.1s ease;
+  white-space: nowrap;
+}
+.btn:active {
+  transform: translateY(1px);
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.btn-primary {
+  background: var(--coral);
+  color: #fff;
+}
+.btn-primary:hover:not(:disabled) {
+  background: #ed4a28;
+}
+.btn-ghost {
+  background: transparent;
+  color: var(--text);
+  border-color: var(--line-strong);
+}
+.btn-ghost:hover:not(:disabled) {
+  background: var(--panel-soft);
+}
+.btn-mint {
+  background: var(--mint);
+  color: #fff;
+}
+.btn-mint:hover:not(:disabled) {
+  background: #198a67;
+}
+.btn-danger {
+  background: transparent;
+  color: #c0492f;
+  border-color: var(--line-strong);
+}
+.btn-danger:hover:not(:disabled) {
+  background: var(--coral-soft);
+  border-color: var(--coral);
+}
+.btn-sm {
+  padding: 7px 14px;
+  font-size: 0.84rem;
+}
+
+/* ---------- Pills / tags ---------- */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 500;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--muted);
+}
+.pill-coral {
+  background: var(--coral-soft);
+  color: #c0492f;
+  border-color: #f6cabd;
+}
+.pill-mint {
+  background: var(--mint-soft);
+  color: #157a5b;
+  border-color: #bfe6d8;
+}
+.pill-sand {
+  background: #f3ecdf;
+  color: var(--sand);
+  border-color: #e6d9c2;
+}
+
+.eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  font-size: 0.68rem;
+  color: var(--faint);
+  font-weight: 600;
+}
+
+/* ---------- Forms ---------- */
+.field-label {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-bottom: 6px;
+  font-weight: 500;
+}
+.input,
+.textarea,
+.select {
+  width: 100%;
+  background: #fff;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  padding: 10px 13px;
+  font-size: 0.93rem;
+  font-family: inherit;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.input::placeholder,
+.textarea::placeholder {
+  color: var(--faint);
+}
+.input:focus,
+.textarea:focus,
+.select:focus {
+  outline: none;
+  border-color: var(--coral);
+  box-shadow: 0 0 0 3px var(--coral-soft);
+}
+.textarea {
+  resize: vertical;
+  min-height: 96px;
+}
+.select option {
+  background: #fff;
+  color: var(--text);
+}
+
+/* ---------- Avatar ---------- */
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  color: #fff;
+  font-weight: 700;
+  font-family: var(--font-space-grotesk), "Space Grotesk", sans-serif;
+  flex-shrink: 0;
+}
+
+/* ---------- Cards ---------- */
+.listing-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  transition: transform 0.16s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  display: flex;
+  flex-direction: column;
+}
+.listing-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lift);
+  border-color: var(--line-strong);
+}
+.listing-image {
+  height: 168px;
+  position: relative;
+  overflow: hidden;
+}
+
+/* status dot */
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  display: inline-block;
+}
+
+/* scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: #ddd8cc;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* utility */
+.muted {
+  color: var(--muted);
+}
+.hairline {
+  border-top: 1px solid var(--line);
+}
+.link-coral {
+  color: var(--coral);
+  font-weight: 600;
+}
+.link-coral:hover {
+  text-decoration: underline;
+}
